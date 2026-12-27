@@ -394,3 +394,15 @@
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .nav-signin-link {
+    display: none;
+  }
+
+  .nav-links .btn {
+    white-space: nowrap;
+    padding: 0.62rem 1.15rem;
+    font-size: 0.88rem;
+  }
+}
