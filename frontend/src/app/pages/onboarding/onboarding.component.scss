@@ -1,0 +1,71 @@
+.onboarding-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem 4.5rem;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 465px;
+  padding: 2.35rem 2.15rem;
+  border-top: 4px solid var(--accent-secondary);
+}
+
+.onboard-head {
+  text-align: center;
+  margin-bottom: 1.55rem;
+
+  h1 {
+    font-size: 2.1rem;
+    margin-top: 0.75rem;
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin: 0.45rem 0 0.85rem;
+  }
+}
+
+.signed-badge {
+  display: inline-block;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--node-gemini-bg);
+  border: 1px solid var(--node-gemini-stroke);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.alert-error {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  font-size: 0.87rem;
+  margin-bottom: 1rem;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+}
+
+.full-width {
+  width: 100%;
+}

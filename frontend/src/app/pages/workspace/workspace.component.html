@@ -1,0 +1,332 @@
+<div class="studio-shell">
+  <header class="studio-header">
+    <a routerLink="/" class="brand">
+      <span class="brand-lotus" aria-hidden="true">✿</span>
+      <span class="brand-name serif-heading">ChatQNA Studio</span>
+    </a>
+
+    <div class="header-actions">
+      <button type="button" class="status-pill" [class.ready]="keysReady()" (click)="openSettings()">
+        <span class="dot"></span>
+        <span>{{ keysReady() ? 'Gemini & Pinecone Ready' : 'Configure AI & Pinecone Keys' }}</span>
+      </button>
+
+      @if (user()) {
+        <button type="button" class="profile-pill" (click)="openProfileModal()" title="Edit profile">
+          <span>{{ user()!.name }}</span>
+          <span class="age-chip">Age {{ user()!.age }}</span>
+        </button>
+      }
+
+      <button type="button" class="btn btn-beige btn-sm" (click)="auth.logout()">Sign Out</button>
+    </div>
+  </header>
+
+  @if (errorBanner()) {
+    <div class="banner banner-error fade-in">
+      <span>{{ errorBanner() }}</span>
+      <button type="button" class="close-x" (click)="errorBanner.set(null)">×</button>
+    </div>
+  }
+
+  @if (successBanner()) {
+    <div class="banner banner-success fade-in">
+      <span>{{ successBanner() }}</span>
+      <button type="button" class="close-x" (click)="successBanner.set(null)">×</button>
+    </div>
+  }
+
+  <div class="studio-grid">
+    <aside class="docs-panel card-calm">
+      <div class="panel-head">
+        <h2>Your Documents</h2>
+        <span class="count-chip">{{ documents().length }}</span>
+      </div>
+
+      <label
+        class="upload-dropzone"
+        [class.drag-active]="dragOver()"
+        [class.uploading]="uploading()"
+        (drop)="onDrop($event)"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+      >
+        <input
+          type="file"
+          accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.htm"
+          (change)="onFileSelected($event)"
+          [disabled]="uploading()"
+          hidden
+        />
+        <div class="drop-icon">☁</div>
+        @if (uploading()) {
+          <strong>Indexing into Gemini &amp; Pinecone...</strong>
+          <span>Please pause a moment while passages embed cleanly</span>
+        } @else {
+          <strong>Upload a Document</strong>
+          <span>Drop PDF, DOCX, TXT, MD, CSV or click to browse</span>
+        }
+      </label>
+
+      <div class="doc-list">
+        @if (documents().length === 0) {
+          <div class="empty-docs">
+            No files uploaded yet. Upload your first document above to start asking questions.
+          </div>
+        } @else {
+          @for (doc of documents(); track doc.id) {
+            <div
+              class="doc-item"
+              [class.selected]="selectedDocId() === doc.id"
+              (click)="selectDocument(doc)"
+            >
+              <div class="doc-row">
+                <strong class="doc-name">{{ doc.fileName }}</strong>
+                <button
+                  type="button"
+                  class="icon-delete"
+                  title="Delete document"
+                  (click)="deleteDocument(doc, $event)"
+                >
+                  ✕
+                </button>
+              </div>
+              <div class="doc-meta">
+                <span>{{ formatSize(doc.fileSize) }}</span>
+                <span>·</span>
+                <span>{{ doc.chunkCount }} chunks</span>
+                <span class="status-tag" [class]="doc.status.toLowerCase()">{{ doc.status }}</span>
+              </div>
+              @if (doc.errorMessage) {
+                <p class="doc-err">{{ doc.errorMessage }}</p>
+              }
+            </div>
+          }
+        }
+      </div>
+    </aside>
+
+    <section class="qa-panel card-calm">
+      <div class="qa-topbar">
+        <div class="tab-group">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab() === 'chat'"
+            (click)="activeTab.set('chat')"
+          >
+            Ask Document
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab() === 'history'"
+            (click)="activeTab.set('history')"
+          >
+            Saved History ({{ history().length }})
+          </button>
+        </div>
+
+        @if (selectedDocument() && activeTab() === 'chat') {
+          <span class="active-doc-label">
+            Active: <strong>{{ selectedDocument()!.fileName }}</strong>
+          </span>
+        }
+      </div>
+
+      @if (activeTab() === 'chat') {
+        <div class="chat-body">
+          @if (!selectedDocument()) {
+            <div class="empty-stage">
+              <div class="empty-petal">✿</div>
+              <h3>Select or Upload a Document</h3>
+              <p>
+                Once your file is indexed with Gemini Embeddings in Pinecone, ask any question
+                below and receive grounded answers with exact passage citations.
+              </p>
+            </div>
+          } @else {
+            @if (selectedDocument()!.extractedPreview) {
+              <div class="doc-preview-card">
+                <span class="preview-label">Document Excerpt</span>
+                <p>{{ selectedDocument()!.extractedPreview }}</p>
+              </div>
+            }
+
+            <div class="prompt-chips">
+              <button type="button" class="chip" (click)="useSuggestedPrompt('Summarize the key takeaways of this document.')">
+                Summarize key takeaways
+              </button>
+              <button type="button" class="chip" (click)="useSuggestedPrompt('What are the most important facts, dates, or numbers mentioned?')">
+                Important facts &amp; dates
+              </button>
+              <button type="button" class="chip" (click)="useSuggestedPrompt('List any conclusions or recommendations from this file.')">
+                Conclusions &amp; recommendations
+              </button>
+            </div>
+
+            <div class="qa-stream">
+              @if (activeDocumentChats().length === 0) {
+                <div class="empty-chat-note">
+                  Ask your first question about <strong>{{ selectedDocument()!.fileName }}</strong> below.
+                </div>
+              } @else {
+                @for (item of activeDocumentChats(); track item.id) {
+                  <article class="qa-pair fade-in">
+                    <div class="q-bubble">{{ item.question }}</div>
+                    <div class="a-bubble">
+                      <div class="a-header">
+                        <span class="pill-badge">ChatQNA · {{ item.modelUsed }}</span>
+                        <span class="time-label">{{ item.createdAt | date:'short' }}</span>
+                      </div>
+                      <div class="a-text">{{ item.answer }}</div>
+
+                      @if (item.citations.length > 0) {
+                        <details class="citations-box">
+                          <summary>View {{ item.citations.length }} Pinecone source chunks</summary>
+                          <div class="citations-list">
+                            @for (c of item.citations; track c.chunkIndex) {
+                              <div class="citation-item">
+                                <div class="citation-meta">
+                                  <strong>Chunk {{ c.chunkIndex + 1 }}</strong>
+                                  <span>{{ (c.score * 100).toFixed(0) }}% match</span>
+                                </div>
+                                <p>{{ c.excerpt }}</p>
+                              </div>
+                            }
+                          </div>
+                        </details>
+                      }
+                    </div>
+                  </article>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <form (ngSubmit)="askQuestion()" class="composer">
+          <textarea
+            rows="2"
+            class="input-field composer-input"
+            placeholder="Ask a question according to your uploaded document..."
+            [ngModel]="question()"
+            (ngModelChange)="question.set($event)"
+            name="question"
+            [disabled]="!selectedDocument() || asking()"
+            (keydown.enter)="$event.preventDefault(); askQuestion()"
+          ></textarea>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!selectedDocument() || !question().trim() || asking()"
+          >
+            {{ asking() ? 'Thinking...' : 'Ask Gemini' }}
+          </button>
+        </form>
+      } @else {
+        <div class="history-body">
+          @if (history().length === 0) {
+            <div class="empty-stage">
+              <div class="empty-petal">✿</div>
+              <h3>No Saved Q&amp;A History Yet</h3>
+              <p>Questions you ask across your uploaded documents are stored safely in MySQL here.</p>
+            </div>
+          } @else {
+            @for (item of history(); track item.id) {
+              <article class="history-card">
+                <div class="history-head">
+                  <div>
+                    <span class="pill-badge">{{ item.documentName }}</span>
+                    <span class="time-label">{{ item.createdAt | date:'medium' }}</span>
+                  </div>
+                  <button type="button" class="icon-delete" (click)="deleteHistoryItem(item.id)" title="Delete entry">
+                    ✕
+                  </button>
+                </div>
+                <h4>{{ item.question }}</h4>
+                <p>{{ item.answer }}</p>
+              </article>
+            }
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+@if (showSettings()) {
+  <div class="modal-backdrop" (click)="showSettings.set(false)">
+    <div class="modal-box card-calm fade-in" (click)="$event.stopPropagation()">
+      <h3>AI &amp; Pinecone Vector Setup</h3>
+      <p class="modal-sub">
+        Server environment status:
+        Gemini <strong>{{ systemInfo()?.geminiConfigured ? 'Configured' : 'Not set in env' }}</strong> ·
+        Pinecone <strong>{{ systemInfo()?.pineconeConfigured ? 'Configured' : 'Not set in env' }}</strong>.
+        You can optionally enter keys here for local testing.
+      </p>
+      <div class="modal-form">
+        <label>Gemini API Key</label>
+        <input
+          type="password"
+          class="input-field"
+          placeholder="AIza..."
+          [ngModel]="geminiKeyInput()"
+          (ngModelChange)="geminiKeyInput.set($event)"
+        />
+        <label>Pinecone API Key</label>
+        <input
+          type="password"
+          class="input-field"
+          placeholder="pcsk_..."
+          [ngModel]="pineconeKeyInput()"
+          (ngModelChange)="pineconeKeyInput.set($event)"
+        />
+        <label>Pinecone Index Host (optional if index name is set)</label>
+        <input
+          type="text"
+          class="input-field"
+          placeholder="https://your-index-xxx.svc.aped-xxxx.pinecone.io"
+          [ngModel]="pineconeHostInput()"
+          (ngModelChange)="pineconeHostInput.set($event)"
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-beige" (click)="showSettings.set(false)">Close</button>
+        <button type="button" class="btn btn-primary" (click)="saveSettings()">Save Keys</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showProfileModal()) {
+  <div class="modal-backdrop" (click)="showProfileModal.set(false)">
+    <div class="modal-box card-calm fade-in" (click)="$event.stopPropagation()">
+      <h3>Your Profile Details</h3>
+      <div class="modal-form">
+        <label>Your Name</label>
+        <input
+          type="text"
+          class="input-field"
+          [ngModel]="editName()"
+          (ngModelChange)="editName.set($event)"
+        />
+        <label>Your Age</label>
+        <input
+          type="number"
+          min="13"
+          max="120"
+          class="input-field"
+          [ngModel]="editAge()"
+          (ngModelChange)="editAge.set($event)"
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-beige" (click)="showProfileModal.set(false)">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="savingProfile()" (click)="saveProfile()">
+          {{ savingProfile() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

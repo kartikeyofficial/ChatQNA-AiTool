@@ -1,0 +1,212 @@
+<div class="home-shell">
+  <header class="topbar">
+    <a routerLink="/" class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-name display-font">ChatQNA</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#how-it-works">How It Works</a>
+      <a href="#architecture">Architecture</a>
+      @if (auth.isAuthenticated()) {
+        <a [routerLink]="auth.isProfileCompleted() ? '/workspace' : '/onboarding'" class="btn btn-primary">
+          Open App
+        </a>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost">Sign In</a>
+        <a routerLink="/login" class="btn btn-primary">Get Started</a>
+      }
+    </nav>
+  </header>
+
+  <main>
+    <!-- Centered Hero -->
+    <section class="hero-centered fade-in">
+      <h1 class="hero-title">
+        Upload a file. Ask anything.<br />
+        Get <span>exact answers</span>.
+      </h1>
+
+      <p class="hero-subtitle">
+        ChatQNA turns your PDFs, Word docs, and notes into an instant AI Q&amp;A assistant—with
+        source citations and saved history.
+      </p>
+
+      <div class="hero-actions">
+        @if (auth.isAuthenticated()) {
+          <a [routerLink]="auth.isProfileCompleted() ? '/workspace' : '/onboarding'" class="btn btn-primary btn-lg">
+            Open My Workspace →
+          </a>
+        } @else {
+          <a routerLink="/login" class="btn btn-primary btn-lg">
+            Start Free Now →
+          </a>
+        }
+        <a href="#how-it-works" class="btn btn-beige btn-lg">See How It Works</a>
+      </div>
+
+      <div class="stack-badges">
+        <span class="tech-chip chip-rose"><i class="dot"></i> PDF · DOCX · TXT · MD</span>
+        <span class="tech-chip chip-indigo"><i class="dot"></i> Gemini Embeddings &amp; AI</span>
+        <span class="tech-chip chip-emerald"><i class="dot"></i> Pinecone Vector Search</span>
+        <span class="tech-chip chip-amber"><i class="dot"></i> MySQL Auth &amp; History</span>
+      </div>
+
+      <!-- Vibrant Showcase Card -->
+      <div class="example-showcase card-calm">
+        <div class="example-col example-file">
+          <span class="mini-label label-rose">1. Uploaded Document</span>
+          <div class="file-pill">
+            <span class="file-icon-box">📄</span>
+            <div>
+              <strong>Company_Handbook.pdf</strong>
+              <small>14 passages indexed in Pinecone</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-arrow" aria-hidden="true">➜</div>
+
+        <div class="example-col example-qa">
+          <span class="mini-label label-indigo">2. Question &amp; Cited Answer</span>
+          <div class="q-line">“How many paid leave days do employees get?”</div>
+          <div class="a-line">
+            Employees receive <strong>20 paid leave days per year</strong>, plus public holidays.
+            <span class="cite-chip">Chunk 4 · 96% match</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 3-Step Visual Cards + Colorful Pipeline Diagram -->
+    <section id="how-it-works" class="section">
+      <div class="section-head">
+        <span class="pill-badge">Simple 3-Step Workflow</span>
+        <h2 class="section-title">How ChatQNA Works</h2>
+        <p class="section-sub">Upload once, ask anything, and verify every answer with source citations.</p>
+      </div>
+
+      <div class="simple-steps">
+        <article class="step-box step-rose card-calm">
+          <div class="step-icon icon-rose">1</div>
+          <h3>Upload Your File</h3>
+          <p>Drop any PDF, DOCX, TXT, or Markdown file. Text is cleanly extracted and chunked.</p>
+        </article>
+
+        <article class="step-box step-indigo card-calm">
+          <div class="step-icon icon-indigo">2</div>
+          <h3>Semantic Vector Search</h3>
+          <p>Gemini embeds your question and Pinecone retrieves the exact matching passages.</p>
+        </article>
+
+        <article class="step-box step-emerald card-calm">
+          <div class="step-icon icon-emerald">3</div>
+          <h3>Grounded AI Answer</h3>
+          <p>Gemini generates a clear reply with chunk citations and saves history in MySQL.</p>
+        </article>
+      </div>
+
+      <div class="diagram-wrap card-calm">
+        <svg viewBox="0 0 960 200" class="pipeline-svg" role="img" aria-label="ChatQNA 4-step RAG pipeline diagram">
+          <defs>
+            <marker id="arrowIndigo" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" class="arrow-indigo" />
+            </marker>
+          </defs>
+
+          <rect x="16" y="24" width="196" height="150" rx="20" class="svg-node node-1" />
+          <rect x="74" y="42" width="80" height="22" rx="11" class="pill-rose" />
+          <text x="114" y="57" text-anchor="middle" class="svg-pill-text">STEP 1</text>
+          <text x="114" y="96" text-anchor="middle" class="svg-title">Upload Document</text>
+          <text x="114" y="122" text-anchor="middle" class="svg-desc">PDF, DOCX, TXT, MD</text>
+          <text x="114" y="144" text-anchor="middle" class="svg-desc">Split into chunks</text>
+
+          <line x1="216" y1="99" x2="256" y2="99" class="svg-connector" marker-end="url(#arrowIndigo)" />
+
+          <rect x="262" y="24" width="196" height="150" rx="20" class="svg-node node-2" />
+          <rect x="320" y="42" width="80" height="22" rx="11" class="pill-indigo" />
+          <text x="360" y="57" text-anchor="middle" class="svg-pill-text">STEP 2</text>
+          <text x="360" y="96" text-anchor="middle" class="svg-title">Gemini Embeddings</text>
+          <text x="360" y="122" text-anchor="middle" class="svg-desc">gemini-embedding-001</text>
+          <text x="360" y="144" text-anchor="middle" class="svg-desc">768-dim vectors</text>
+
+          <line x1="462" y1="99" x2="502" y2="99" class="svg-connector" marker-end="url(#arrowIndigo)" />
+
+          <rect x="508" y="24" width="196" height="150" rx="20" class="svg-node node-3" />
+          <rect x="566" y="42" width="80" height="22" rx="11" class="pill-emerald" />
+          <text x="606" y="57" text-anchor="middle" class="svg-pill-text">STEP 3</text>
+          <text x="606" y="96" text-anchor="middle" class="svg-title">Pinecone Search</text>
+          <text x="606" y="122" text-anchor="middle" class="svg-desc">Top-K vector match</text>
+          <text x="606" y="144" text-anchor="middle" class="svg-desc">Per-user namespace</text>
+
+          <line x1="708" y1="99" x2="748" y2="99" class="svg-connector" marker-end="url(#arrowIndigo)" />
+
+          <rect x="754" y="24" width="190" height="150" rx="20" class="svg-node node-4" />
+          <rect x="809" y="42" width="80" height="22" rx="11" class="pill-amber" />
+          <text x="849" y="57" text-anchor="middle" class="svg-pill-text">STEP 4</text>
+          <text x="849" y="96" text-anchor="middle" class="svg-title">Cited Answer</text>
+          <text x="849" y="122" text-anchor="middle" class="svg-desc">Gemini reply + quotes</text>
+          <text x="849" y="144" text-anchor="middle" class="svg-desc">Saved in MySQL</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2: System Architecture Diagram -->
+    <section id="architecture" class="section">
+      <div class="section-head">
+        <span class="pill-badge">Full-Stack Architecture</span>
+        <h2 class="section-title">How Everything Connects</h2>
+        <p class="section-sub">Built with Angular 21, Spring Boot, MySQL, Pinecone, and Gemini API.</p>
+      </div>
+
+      <div class="diagram-wrap card-calm">
+        <svg viewBox="0 0 920 310" class="arch-svg" role="img" aria-label="ChatQNA system architecture diagram">
+          <defs>
+            <marker id="archArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" class="arrow-indigo" />
+            </marker>
+          </defs>
+
+          <rect x="20" y="90" width="192" height="132" rx="20" class="svg-node node-1" />
+          <rect x="64" y="108" width="104" height="22" rx="11" class="pill-rose" />
+          <text x="116" y="123" text-anchor="middle" class="svg-pill-text">FRONTEND</text>
+          <text x="116" y="158" text-anchor="middle" class="svg-title">Angular 21 UI</text>
+          <text x="116" y="184" text-anchor="middle" class="svg-desc">Google · Apple · 6-OTP</text>
+          <text x="116" y="204" text-anchor="middle" class="svg-desc">Name &amp; Age Onboarding</text>
+
+          <line x1="216" y1="156" x2="296" y2="156" class="svg-connector" marker-end="url(#archArrow)" />
+
+          <rect x="302" y="72" width="215" height="168" rx="22" class="svg-node node-2" />
+          <rect x="352" y="90" width="115" height="22" rx="11" class="pill-indigo" />
+          <text x="410" y="105" text-anchor="middle" class="svg-pill-text">SPRING BOOT</text>
+          <text x="410" y="142" text-anchor="middle" class="svg-title">REST API + JWT</text>
+          <text x="410" y="170" text-anchor="middle" class="svg-desc">PDF / DOCX Parser</text>
+          <text x="410" y="192" text-anchor="middle" class="svg-desc">OTP Mailer · RAG Engine</text>
+
+          <path d="M520 115 C565 115, 565 54, 610 54" class="svg-connector" fill="none" marker-end="url(#archArrow)" />
+          <line x1="520" y1="156" x2="610" y2="156" class="svg-connector" marker-end="url(#archArrow)" />
+          <path d="M520 197 C565 197, 565 258, 610 258" class="svg-connector" fill="none" marker-end="url(#archArrow)" />
+
+          <rect x="618" y="14" width="282" height="82" rx="18" class="svg-node node-4" />
+          <text x="759" y="47" text-anchor="middle" class="svg-title">MySQL Database</text>
+          <text x="759" y="72" text-anchor="middle" class="svg-desc">Auth · Name &amp; Age · Docs · History</text>
+
+          <rect x="618" y="115" width="282" height="82" rx="18" class="svg-node node-3" />
+          <text x="759" y="148" text-anchor="middle" class="svg-title">Pinecone Vector DB</text>
+          <text x="759" y="173" text-anchor="middle" class="svg-desc">Vector Embeddings &amp; Top-K Search</text>
+
+          <rect x="618" y="216" width="282" height="82" rx="18" class="svg-node node-2" />
+          <text x="759" y="249" text-anchor="middle" class="svg-title">Google Gemini API</text>
+          <text x="759" y="274" text-anchor="middle" class="svg-desc">Embedding Model + Answer Model</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Centered Bottom CTA -->
+    <section class="cta-centered card-calm">
+      <h2>Ready to ask your first document?</h2>
+      <p>Sign in with Google, Apple ID, or a 6-digit email verification code.</p>
+      <a routerLink="/login" class="btn btn-primary btn-lg">Enter ChatQNA Studio →</a>
+    </section>
+  </main>
+</div>

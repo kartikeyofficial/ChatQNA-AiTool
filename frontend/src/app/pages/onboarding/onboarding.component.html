@@ -1,0 +1,58 @@
+<div class="onboarding-page">
+  <div class="onboarding-card card-calm fade-in">
+    <div class="onboard-head">
+      <span class="pill-badge">Almost There</span>
+      <h1>Welcome to ChatQNA</h1>
+      <p>Please share your name and age so we can personalize your peaceful reading studio.</p>
+      @if (user()) {
+        <div class="signed-badge">
+          Signed in as <strong>{{ user()!.email }}</strong>
+        </div>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form (ngSubmit)="saveProfile()" class="profile-form">
+      <div class="field-group">
+        <label for="full-name">Your Name</label>
+        <input
+          id="full-name"
+          type="text"
+          class="input-field"
+          placeholder="e.g., Ananya Sharma"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          name="name"
+          required
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="user-age">Your Age</label>
+        <input
+          id="user-age"
+          type="number"
+          min="13"
+          max="120"
+          class="input-field"
+          placeholder="e.g., 24"
+          [ngModel]="age()"
+          (ngModelChange)="age.set($event)"
+          name="age"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary full-width" [disabled]="saving()">
+        {{ saving() ? 'Saving Details...' : 'Enter My RAG Studio →' }}
+      </button>
+
+      <button type="button" class="btn btn-ghost full-width" (click)="signOut()">
+        Sign out and use another account
+      </button>
+    </form>
+  </div>
+</div>
